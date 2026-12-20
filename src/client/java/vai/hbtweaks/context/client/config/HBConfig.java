@@ -19,6 +19,8 @@ public class HBConfig {
 
     public enum LayAssistMode { OFF, SNEAK_TOGGLE, SNEAK_HOLD }
 
+    public enum DoubleJumpKey { JUMP, SNEAK }
+
     public static final ConfigClassHandler<HBConfig> HANDLER =
             ConfigClassHandler.createBuilder(HBConfig.class)
                     .id(Identifier.fromNamespaceAndPath("hb-tweaks-context", "config"))
@@ -39,6 +41,8 @@ public class HBConfig {
     @SerialEntry public MenuStyle menuStyle = MenuStyle.NORMAL;
     @SerialEntry public boolean shareTyping = true;
     @SerialEntry public LayAssistMode layAssist = LayAssistMode.SNEAK_TOGGLE;
+    @SerialEntry public boolean clientDoubleJump = true;
+    @SerialEntry public DoubleJumpKey doubleJumpKey = DoubleJumpKey.JUMP;
     @SerialEntry public List<String> hiddenMenus = new ArrayList<>();
     //@SerialEntry public boolean showMyName = true;
 }

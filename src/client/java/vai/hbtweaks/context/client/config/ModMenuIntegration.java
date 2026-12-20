@@ -10,6 +10,7 @@ import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import vai.hbtweaks.context.client.network.DoubleJumpPayloads;
 
 public class ModMenuIntegration implements ModMenuApi {
 
@@ -29,6 +30,14 @@ public class ModMenuIntegration implements ModMenuApi {
 
     private static final Component o_lay =Component.translatable("hbtweaks.context.config.lay_assist");
     private static final Component o_lay_tt = Component.translatable("hbtweaks.context.config.lay_assist.tooltip");
+
+    private static final Component o_double_jump = Component.translatable("hbtweaks.context.config.client_double_jump");
+    private static final Component o_double_jump_tt = Component.translatable("hbtweaks.context.config.client_double_jump.tooltip");
+    private static final Component o_double_jump_key = Component.translatable("hbtweaks.context.config.double_jump_key");
+    private static final Component o_double_jump_key_tt = Component.translatable("hbtweaks.context.config.double_jump_key.tooltip");
+
+    private static final Component v_key_jump = Component.translatable("key.jump");
+    private static final Component v_key_sneak = Component.translatable("key.sneak");
 
     private static final Component v_lay_off = Component.translatable("hbtweaks.context.config.lay_assist.off");
     private static final Component v_lay_toggle = Component.translatable("hbtweaks.context.config.lay_assist.sneak_toggle");
@@ -98,6 +107,24 @@ public class ModMenuIntegration implements ModMenuApi {
                                 .enumClass(HBConfig.LayAssistMode.class)
                                 .formatValue(ModMenuIntegration::layAssistLabel))
                         .build())
+                .option(Option.<Boolean>createBuilder()
+                        .name(o_double_jump)
+                        .description(OptionDescription.of(o_double_jump_tt))
+                        .binding(def.clientDoubleJump, () -> cfg.clientDoubleJump, v -> {
+                            boolean changed = cfg.clientDoubleJump != v;
+                            cfg.clientDoubleJump = v;
+                            if (changed) DoubleJumpPayloads.onOptionChanged();
+                        })
+                        .controller(TickBoxControllerBuilder::create)
+                        .build())
+                .option(Option.<HBConfig.DoubleJumpKey>createBuilder()
+                        .name(o_double_jump_key)
+                        .description(OptionDescription.of(o_double_jump_key_tt))
+                        .binding(def.doubleJumpKey, () -> cfg.doubleJumpKey, v -> cfg.doubleJumpKey = v)
+                        .controller(opt -> EnumControllerBuilder.create(opt)
+                                .enumClass(HBConfig.DoubleJumpKey.class)
+                                .formatValue(ModMenuIntegration::doubleJumpKeyLabel))
+                        .build())
                 .build();
 
         YetAnotherConfigLib yacl = YetAnotherConfigLib.createBuilder()
@@ -131,6 +158,13 @@ public class ModMenuIntegration implements ModMenuApi {
             case OFF -> v_lay_off;
             case SNEAK_TOGGLE -> v_lay_toggle;
             case SNEAK_HOLD -> v_lay_hold;
+        };
+    }
+
+    private static Component doubleJumpKeyLabel(HBConfig.DoubleJumpKey key) {
+        return switch (key) {
+            case JUMP -> v_key_jump;
+            case SNEAK -> v_key_sneak;
         };
     }
 
