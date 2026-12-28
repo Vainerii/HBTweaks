@@ -1,7 +1,5 @@
 package vai.hbtweaks.context.client.network;
 
-import fr.herobrine.network.mods.ClientboundHerobrineTweaksHandshakePacket;
-import fr.herobrine.network.mods.ServerboundHerobrineTweaksHandshakePacket;
 import fr.herobrine.network.movement.ServerboundDoubleJumpSidePacket;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -15,21 +13,20 @@ public final class DoubleJumpPayloads {
     private DoubleJumpPayloads() {}
 
     public static void init() {
-        Packets.registerS2C(ClientboundHerobrineTweaksHandshakePacket.PACKET_INFO);
         Packets.registerC2S(ServerboundDoubleJumpSidePacket.PACKET_INFO);
 
         ClientPlayConnectionEvents.INIT.register((_, _) -> DoubleJump.reset());
         ClientPlayConnectionEvents.DISCONNECT.register((_, _) -> DoubleJump.reset());
 
-        ClientPlayNetworking.registerGlobalReceiver(Packets.type(ClientboundHerobrineTweaksHandshakePacket.PACKET_INFO),
-                (_, _) -> {
-                    DoubleJump.allow();
-                    sendSide();
-                    DoubleJump.announce();
-                });
+        // A server that listens to this channel supports the client-side double jump.
+        ClientPlayConnectionEvents.JOIN.register((_, _, _) -> {
+            if (!ClientPlayNetworking.canSend(Packets.type(ServerboundDoubleJumpSidePacket.PACKET_INFO))) return;
+            DoubleJump.allow();
+            sendSide();
+            DoubleJump.announce();
+        });
 
-        ServerPlayNetworking.registerGlobalReceiver(Packets.type(ServerboundHerobrineTweaksHandshakePacket.PACKET_INFO),
-                (_, context) -> context.responseSender().sendPacket(ClientboundHerobrineTweaksHandshakePacket.INSTANCE));
+        // The integrated server has no double jump of its own: listening is enough to allow it in singleplayer.
         ServerPlayNetworking.registerGlobalReceiver(Packets.type(ServerboundDoubleJumpSidePacket.PACKET_INFO), (_, _) -> {});
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -44,7 +41,6 @@ public final class DoubleJumpPayloads {
     }
 
     private static void sendSide() {
-        if (ClientPlayNetworking.canSend(Packets.type(ServerboundDoubleJumpSidePacket.PACKET_INFO)))
-            ClientPlayNetworking.send(new ServerboundDoubleJumpSidePacket(HBConfig.get().clientDoubleJump));
+        ClientPlayNetworking.send(new ServerboundDoubleJumpSidePacket(HBConfig.get().clientDoubleJump));
     }
 }
